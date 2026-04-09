@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Stationery Store</title>
+<style>
+body {font-family: Arial; margin:0; background:#f1f5f9;}
+header {background:#0f172a; color:white; padding:15px; text-align:center;}
+.container {padding:15px;}
+.products {display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px;}
+.product {background:white; padding:12px; border-radius:12px; text-align:center; box-shadow:0 3px 8px rgba(0,0,0,0.1);} 
+.product img {width:80px; height:80px; object-fit:contain;}
+button {background:#2563eb; color:white; border:none; padding:8px; border-radius:6px; cursor:pointer;}
+.qty {display:flex; justify-content:center; gap:5px; margin:5px 0;}
+#cart {background:white; padding:15px; margin-top:15px; border-radius:12px;}
+input {width:95%; padding:8px; margin:5px 0;}
+.total {font-weight:bold;}
+</style>
+</head>
+<body>
+
+<header>
+<h2>Your Stationery Store</h2>
+<p>Buy above ₹500 & get 5% OFF 🎉 | Cash on Delivery</p>
+</header>
+
+<div class="container">
+<div class="products" id="productList"></div>
+
+<div id="cart">
+<h3>Your Cart</h3>
+<ul id="cartItems"></ul>
+<p class="total">Total: ₹<span id="total">0</span></p>
+<p class="total">Final Price: ₹<span id="finalTotal">0</span></p>
+
+<h3>Customer Details</h3>
+<input id="name" placeholder="Your Name">
+<input id="phone" placeholder="Phone Number">
+<input id="address" placeholder="Address">
+
+<h4>Optional Note</h4>
+<input id="note" placeholder="Any extra request (optional)">
+
+<p><b>More items available offline</b></p>
+
+<button onclick="placeOrder()">Place Order (COD)</button>
+</div>
+</div>
+
+<script>
+const products = [
+{name:"Ball Pen Blue", price:7, img:"https://via.placeholder.com/80"},
+{name:"Ball Pen Black", price:7, img:"https://via.placeholder.com/80"},
+{name:"Gel Pen Blue", price:7, img:"https://via.placeholder.com/80"},
+{name:"Gel Pen Black", price:7, img:"https://via.placeholder.com/80"},
+{name:"Trimax Pen", price:60, img:"https://via.placeholder.com/80"},
+{name:"Parker Pen", price:300, img:"https://via.placeholder.com/80"},
+{name:"Fountain Pen", price:100, img:"https://via.placeholder.com/80"},
+{name:"Natraj Pencil", price:8, img:"https://via.placeholder.com/80"},
+{name:"Apsara Pencil", price:6, img:"https://via.placeholder.com/80"},
+{name:"DOMS Pencil", price:6, img:"https://via.placeholder.com/80"},
+{name:"Color Pencils Pack", price:50, img:"https://via.placeholder.com/80"},
+{name:"Crayons", price:40, img:"https://via.placeholder.com/80"},
+{name:"Sketch Pens", price:60, img:"https://via.placeholder.com/80"},
+{name:"Eraser", price:5, img:"https://via.placeholder.com/80"},
+{name:"Sharpener", price:5, img:"https://via.placeholder.com/80"}
+];
+
+let cart = {};
+let total = 0;
+
+function loadProducts(){
+let container = document.getElementById("productList");
+products.forEach((p,i)=>{
+let div = document.createElement("div");
+div.className="product";
+div.innerHTML=`<img src="${p.img}"><h4>${p.name}</h4><p>₹${p.price}</p>
+<div class="qty">
+<button onclick="changeQty(${i},-1)">-</button>
+<span id="qty${i}">0</span>
+<button onclick="changeQty(${i},1)">+</button>
+</div>`;
+container.appendChild(div);
+});
+}
+
+function changeQty(i,delta){
+if(!cart[i]) cart[i]=0;
+cart[i]+=delta;
+if(cart[i]<0) cart[i]=0;
+updateCart();
+}
+
+function updateCart(){
+let list=document.getElementById("cartItems");
+list.innerHTML="";
+total=0;
+for(let i in cart){
+if(cart[i]>0){
+let item=products[i];
+let qty=cart[i];
+let li=document.createElement("li");
+li.textContent=`${item.name} x${qty} = ₹${item.price*qty}`;
+list.appendChild(li);
+total+=item.price*qty;
+document.getElementById("qty"+i).textContent=qty;
+}
+}
+
+let finalTotal = total>=500 ? total*0.95 : total;
+
+document.getElementById("total").textContent=total;
+document.getElementById("finalTotal").textContent=Math.round(finalTotal);
+}
+
+function placeOrder(){
+let name=document.getElementById("name").value;
+let phone=document.getElementById("phone").value;
+let address=document.getElementById("address").value;
+let note=document.getElementById("note").value;
+
+if(!name||!phone||!address){alert("Fill all details"); return;}
+if(total===0){alert("Cart empty"); return;}
+
+let order=`Name: ${name}\nPhone: ${phone}\nAddress: ${address}\nNote: ${note}\n\nOrder:\n`;
+for(let i in cart){
+if(cart[i]>0){
+let item=products[i];
+order+=item.name+" x"+cart[i]+"\n";
+}
+}
+
+let finalTotal = total>=500 ? total*0.95 : total;
+order+=`\nTotal: ₹${Math.round(finalTotal)}`;
+
+fetch("https://formsubmit.co/ajax/opjivesh5@gmail.com",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({message:order})
+}).then(()=>{
+alert("Thanks for buying! 🎉");
+cart={}; updateCart();
+});
+}
+
+loadProducts();
+</script>
+
+</body>
+</html>
